@@ -65,7 +65,7 @@ def pick(A, k, f, below=False):
 R = []
 PLAIN = set(map(chr, range(32, 0x100))) | set("’ąĄćĆčČďĎđĐęĘěĚğĞıİłŁńŃňŇőŐřŘśŚšŠşŞșȘťŤțȚůŮűŰźŹżŻžŽ")
 for k, c in enumerate(C):
-    base = ann[k, i70].mean(); r = {x: c[x] for x in ("s", "n", "a", "c", "cc", "tz", "pop")}
+    base = ann[k, i70].mean(); r = {x: c[x] for x in ("s", "n", "a", "o", "c", "cc", "tz", "pop")}
     if not set(r["n"]) <= PLAIN: r["n"] = r["a"]      # "Al Aḩmadī" is a map-maker's spelling; "Al Ahmadi" is a reader's
     r["la"], r["lo"] = round(c["la"], 2), round(c["lo"], 2)
     r["d"] = round(float(ann[k, inow].mean() - base), 2); r["year"] = [round(float(v - base), 2) for v in ann[k]]

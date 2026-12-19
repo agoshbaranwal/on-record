@@ -19,6 +19,17 @@ ALSO = {("IN", "Panaji"), ("IN", "Shimla"), ("IN", "Gangtok"), ("IN", "Leh"), ("
         ("US", "Savannah"), ("US", "Charleston"), ("GB", "York"), ("GB", "Bath"), ("GB", "Exeter"), ("GB", "Oxford"), ("GB", "Cambridge"), ("GB", "Aberdeen"), ("GB", "Norwich"), ("AU", "Darwin"), ("AU", "Cairns"), ("AU", "Alice Springs"),
         ("IT", "Venice"), ("IE", "Galway"), ("LK", "Kandy"), ("NP", "Pokhara"), ("TH", "Chiang Mai"), ("TH", "Phuket"), ("MX", "Oaxaca"), ("MX", "Guadalajara"), ("PH", "Baguio"), ("ID", "Yogyakarta"), ("CH", "Zuerich"),
         ("ES", "San Sebastian"), ("DE", "Freiburg"), ("MY", "George Town"), ("SA", "Mecca"), ("SA", "Medina"), ("BD", "Sylhet"), ("BD", "Chattogram"), ("KE", "Kisumu"), ("AR", "Mendoza"), ("BR", "Florianopolis")}
+# the name an English reader uses, and older names people still type
+CALL = {"New York City": "New York", "Washington": "Washington, D.C.", "Köln": "Cologne", "Sevilla": "Seville", "Makkah": "Mecca", "Madinah": "Medina",
+        "León de los Aldama": "León", "Santiago de Querétaro": "Querétaro", "Victoria de Durango": "Durango", "Acapulco de Juárez": "Acapulco",
+        "Xalapa de Enríquez": "Xalapa", "Quezon City": "Quezon City", "Sholapur": "Solapur", "Frankfurt am Main": "Frankfurt"}
+OLD = {"Mumbai": "Bombay", "Kolkata": "Calcutta", "Chennai": "Madras", "Bengaluru": "Bangalore", "Prayagraj": "Allahabad", "Mysuru": "Mysore", "Kochi": "Cochin",
+       "Thiruvananthapuram": "Trivandrum", "Hubballi": "Hubli", "Puducherry": "Pondicherry", "Vadodara": "Baroda", "Gurugram": "Gurgaon", "Mangaluru": "Mangalore",
+       "Belagavi": "Belgaum", "Visakhapatnam": "Vizag", "Varanasi": "Banaras Benares", "Tiruchirappalli": "Trichy", "Coimbatore": "Kovai", "Kalaburagi": "Gulbarga", "Delhi": "New Delhi",
+       "Chattogram": "Chittagong", "Gqeberha": "Port Elizabeth", "Ho Chi Minh City": "Saigon", "Yangon": "Rangoon", "Kyiv": "Kiev", "New York": "NYC New York City",
+       "Los Angeles": "LA", "San Francisco": "SF", "Beijing": "Peking", "Guangzhou": "Canton", "Mexico City": "CDMX Ciudad de Mexico", "Cologne": "Koln", "Panaji": "Goa", "Seville": "Sevilla",
+       "Munich": "Munchen", "Rome": "Roma", "Milan": "Milano", "Florence": "Firenze", "Venice": "Venezia", "Naples": "Napoli", "Turin": "Torino", "Lisbon": "Lisboa", "Geneva": "Geneve",
+       "Vienna": "Wien", "Prague": "Praha", "Warsaw": "Warszawa", "Moscow": "Moskva", "Copenhagen": "Kobenhavn", "Athens": "Athina", "Astana": "Nur-Sultan", "Denpasar": "Bali", "Phuket": "Phuket Town"}
 NAME = {"USA": "United States", "Democratic Republic of the Congo": "DR Congo", "Republic of the Congo": "Congo"}
 country = {}
 for l in (G / "countryInfo.txt").read_text(encoding="utf-8").splitlines():
@@ -57,7 +68,7 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 seen = {}
 for c in sorted(out, key=lambda c: -c["pop"]):
-    s = slug(c["a"]) or slug(c["n"])
+    c["n"] = CALL.get(c["n"], c["n"]); c["o"] = OLD.get(c["n"], ""); s = slug(c["n"]) if slug(c["n"]) else slug(c["a"])
     if s in seen: s = s + "-" + slug(c["r"] if c["cc"] == seen[s] else country[c["cc"]])
     assert s and s not in seen, (s, c); seen[s] = c["cc"]; c["s"] = s; c["c"] = country[c["cc"]]; c.pop("w"); c.pop("must")
 out.sort(key=lambda c: -c["pop"])
