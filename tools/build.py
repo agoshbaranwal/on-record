@@ -14,13 +14,14 @@ MARK = '<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="5"
 I = {"mag": '<svg class="mag" viewBox="0 0 20 20" fill="none" stroke="#51657A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>',
      "geo": '<svg viewBox="0 0 20 20" fill="none" stroke="#14273B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="5.4"/><circle cx="10" cy="10" r="1.6" fill="#14273B" stroke="none"/><path d="M10 1v3.2M10 15.8V19M1 10h3.2M15.8 10H19"/></svg>',
      "share": '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5V2M6 5.5 10 1.8l4 3.7M4 9.5H3v8h14v-8h-1"/></svg>'}
-def deg(x, f=False): return "%.1f" % abs(x * (1.8 if f else 1))
+def deg(x, f=False): return "%.1f" % (abs(x * (1.8 if f else 1)) + 1e-6)
 def both(c, f): return '<span class="c">%s</span><span class="f">%s</span>' % (c, f)
 def temp(x): return both(deg(x) + "\u00a0°C", deg(x, True) + "\u00a0°F")
 def verdict(d):
+    d = math.copysign(round(abs(d) + 1e-6, 1), d)        # judge the number the reader sees
     if d >= .4: return "Yes.", "", "warmer"
-    if d >= .15: return "A little.", "", "warmer"
-    if d > -.15: return "Not really.", "flat", ""
+    if d >= .2: return "A little.", "", "warmer"
+    if d > -.2: return "Not really.", "flat", ""
     return "No.", "cool", "cooler"
 def line(c, f=None):
     """the one-sentence answer, plain text in one unit (share text, previews) or HTML in both"""
@@ -44,7 +45,7 @@ def chart(c):
 <div class="band" style="left:{20 / n * 100:.2f}%;width:{w:.2f}%"><span>1970s</span></div><div class="band last" style="right:0;width:{w:.2f}%"><span>Now <b>{both(sign + deg(c["d"]) + "°", sign + deg(c["d"], True) + "°")}</b></span></div>
 <svg viewBox="0 0 {n} {H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="u" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{z - 1.6 * k:.1f}" y2="{z:.1f}"><stop stop-color="#E23B17"/><stop offset=".55" stop-color="#F77A4B"/><stop offset="1" stop-color="#FFB489"/></linearGradient><linearGradient id="v" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="{z:.1f}" y2="{z + 1.2 * k:.1f}"><stop stop-color="#9CCBF8"/><stop offset="1" stop-color="#2477CF"/></linearGradient></defs><g class="bars"><path d="{up}" fill="url(#u)"/><path d="{dn}" fill="url(#v)"/></g></svg>
 <div class="base" style="top:calc({z:.2f}% - 1px)"></div>
-{f'<div class="mean" style="top:calc({m:.2f}% - 2px);width:{w:.2f}%"></div>' if abs(c["d"]) >= .15 else ""}
+{f'<div class="mean" style="top:calc({m:.2f}% - 2px);width:{w:.2f}%"></div>' if verdict(c["d"])[2] else ""}
 <div class="cur" hidden></div><div class="tip" hidden></div></div>
 <div class="axis" aria-hidden="true"><span>{Y0}</span><span>1975</span><span>2000</span><span>{B}</span></div><figcaption>Each bar is one year: red is warmer than the 1970s, blue is cooler.</figcaption></figure>'''
 
@@ -71,13 +72,13 @@ WARM = sum(c["d"] > 0 for c in C)
 def city(c):
     say, cls, _ = verdict(c["d"]); n = e(c["n"])
     return f'''<div id="city" data-slug="{c["s"]}" data-share="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, False)))}" data-share-f="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, True)))}">
-<section class="sky hero"><div class="wrap"><p class="where">{e(c["c"])}</p><h1>Is {n} getting hotter?</h1>
+<section class="sky hero"><div class="wrap"><p class="where">{e(c["c"])}</p><h1 style="--l:{max(map(len, c["n"].replace("-", "- ").split()))}">Is {n} getting hotter?</h1>
 <div class="say-row"><p class="ans"><b class="say {cls}">{say}</b> {line(c)}</p><button class="btn share" type="button">{I["share"]}Share</button></div></div>
 {chart(c)}</section>
 <section class="wrap s"><h2>A year in {n}, then and now</h2><p class="lead">The 1970s compared with {A}–{B}.</p><ul class="cards">
 {tiles(c)}</ul></section>
 <section class="wrap s"><h2>Three things to know</h2><ul class="cards">
-<li class="know a"><strong>{WARM:,}</strong><h3>of {len(C):,} cities have warmed</h3><p>{"That is every city here but one" if len(C) - WARM == 1 else "That is nearly every city here"}, since the 1970s.</p><p class="src">Our count, from the same weather record</p></li>
+<li class="know a"><strong>{WARM:,}</strong><h3>of {len(C):,} cities have warmed</h3><p>Since the 1970s, all over the world.</p><p class="src">Our count, from the same weather record</p></li>
 <li class="know b"><strong>3 fuels</strong><h3>cause most of it</h3><p>Burning coal, oil and gas fills the air with gases that trap heat.</p><p class="src"><a href="https://www.un.org/en/climatechange/science/causes-effects-climate-change">United Nations</a></p></li>
 <li class="know d"><strong>86%</strong><h3>of new power is renewable</h3><p>The fix is under way. Most of the power built in 2025 was solar.</p><p class="src"><a href="https://www.irena.org/News/pressreleases/2026/Apr/Near-700-GW-Surge-in-2025-Proves-Renewable-Energy-Resilience">International Renewable Energy Agency, 2026</a></p></li></ul></section>
 <section class="wrap s help"><div><h2>What helps most</h2><p class="lead">Skipping one long flight cuts about as much as eight years of recycling.</p></div>

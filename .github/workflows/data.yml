@@ -3,7 +3,6 @@ name: yearly data
 on:
   schedule: [{ cron: "0 6 20 1 *" }]
   workflow_dispatch: {}
-  push: { branches: [fresh], paths: [".github/workflows/data.yml"] }
 permissions: { contents: write }
 jobs:
   fetch:
@@ -33,5 +32,3 @@ jobs:
       - run: |
           git config user.name "on-record data" && git config user.email "agoshbaranwal@gmail.com"
           git add -A . && git commit -m "Yearly data: rebuilt through $(($(date +%Y) - 1))" && git push
-# data run 2
-# data run 3

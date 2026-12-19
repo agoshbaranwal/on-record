@@ -37,7 +37,7 @@ html[data-unit=f] .unit .uf,html:not([data-unit=f]) .unit .uc{background:var(--i
 .hero{padding-top:clamp(20px,2.6vw,38px)}
 .say-row{display:flex;align-items:center;justify-content:space-between;gap:18px 32px;flex-wrap:wrap;margin-top:clamp(14px,1.6vw,20px)}
 .where{font-weight:600;color:var(--soft);font-size:clamp(17px,1.6vw,20px)}
-h1{font-size:clamp(42px,6.2vw,84px);line-height:1;letter-spacing:-.04em;font-weight:800;margin:6px 0 0;overflow-wrap:anywhere;text-wrap:balance}
+h1{font-size:min(clamp(42px,6.2vw,84px),calc((100vw - 2*var(--gut))/(var(--l,9)*.57)));line-height:1;letter-spacing:-.04em;font-weight:800;margin:6px 0 0;overflow-wrap:anywhere;text-wrap:balance}
 .ans{font-size:clamp(22px,2.5vw,32px);line-height:1.28;letter-spacing:-.015em;font-weight:500}
 .ans b{font-weight:800}.ans .say{color:var(--hot-ink)}.ans .say.cool{color:#1C69B8}.ans .say.flat{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;gap:9px;height:52px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;transition:transform .15s}
@@ -85,7 +85,7 @@ h2{font-size:clamp(30px,4.2vw,52px);line-height:1.05;letter-spacing:-.03em;font-
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0;list-style:none}
 .chips a{display:inline-flex;gap:9px;align-items:center;min-height:48px;padding:0 19px;border-radius:99px;background:#fff;text-decoration:none;font-weight:700;transition:transform .15s}
 .chips a:hover{transform:translateY(-2px)}.chips span{font-weight:500;color:var(--soft)}
-footer{padding:44px 0 70px;font-size:16px;color:var(--soft)}
+footer.wrap{padding-top:44px;padding-bottom:70px;font-size:16px;color:var(--soft)}
 footer summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:18px;min-height:44px;display:inline-flex;align-items:center;gap:8px;list-style:none}
 footer summary::-webkit-details-marker{display:none}footer summary:after{content:"+";font-size:24px;font-weight:500}footer details[open] summary:after{content:"–"}
 footer ul{padding-left:20px;margin:8px 0 18px;max-width:72ch}footer li{margin-top:8px}
@@ -94,10 +94,11 @@ footer ul{padding-left:20px;margin:8px 0 18px;max-width:72ch}footer li{margin-to
 html.wait #city{visibility:hidden}
 @media(max-width:860px){
  .top{grid-template-columns:1fr auto}.find{grid-column:1/-1;grid-row:2}
- .cards{grid-template-columns:1fr;gap:14px}.tile{padding:20px}.tile h3{margin-bottom:14px}
- .chips a{min-height:46px;padding:0 15px;font-size:17px}.chips{gap:8px}
- .know{padding:24px 22px}.know strong{font-size:54px}.more{margin:0 -4px}
+ .chips a{min-height:46px;padding:0 14px;font-size:16.5px;gap:7px}.chips{gap:8px}
+ .know{padding:24px 22px}.know strong{font-size:54px}.more{margin:0 -4px;padding:28px 18px 30px}
  .band{border-radius:9px;top:-38px}.band>span{left:1px;top:8px;font-size:15px}.band.last>span{right:1px}
  .help{grid-template-columns:1fr}.help .src,.help .note{grid-column:1}
 }
+@media(max-width:700px){.cards{grid-template-columns:1fr;gap:14px}.tile{padding:20px}.tile h3{margin-bottom:14px}}
+@media(min-width:701px) and (max-width:1000px){.cards{gap:12px}.tile,.know{padding:20px 18px}.tile h3{font-size:18px}.row{grid-template-columns:44px 1fr}.row i{font-size:21px}.know strong{font-size:42px}.know h3{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
