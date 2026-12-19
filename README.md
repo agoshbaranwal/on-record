@@ -1,7 +1,8 @@
 # On Record
 
 **Is your city getting hotter?** Pick one of 1,300+ cities and get a one-line answer, one chart and three everyday
-facts: the 1970s against the last ten years, and how much longer summer now lasts. Then three things to know and what helps most. That is the whole site.
+facts: the 1970s against the last ten years, how much longer summer now lasts, and how the city compares with any other
+(`?vs=<city>` keeps the pair in the link). Then three things to know and what helps most. That is the whole site.
 
 Live: https://agoshbaranwal.github.io/on-record/
 

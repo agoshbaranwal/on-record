@@ -93,6 +93,8 @@ for k, c in enumerate(C):
         a, b = (dew["t"][k] >= x).sum() / 10, (dew["n"][k] >= x).sum() / 10
         if 8 <= (a + b) / 2 <= 320: r["humid"] = [x, round(a), round(b)]; break
     if "frost" not in r and "humid" not in r: r["cold"], r["coldF"] = pick(lo, k, 0, True), pick(lo, k, 1, True)
+    # the same yardstick everywhere, for comparing two cities: days above 30 C / 85 F, nights above 20 C / 70 F
+    r["same"] = [[round(float((c2f(A[w][k]) if f else A[w][k]).__ge__(x).sum()) / 10) for w in "tn"] for A, x, f in ((hi, 30, 0), (hi, 85, 1), (lo, 20, 0), (lo, 70, 1))]
     if season(k): r["season"] = season(k)
     R.append(r)
 out = {"then": "1970s", "now": [NOW[0], LAST], "y0": 1950, "cities": R}

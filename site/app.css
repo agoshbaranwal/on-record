@@ -83,6 +83,14 @@ h2{font-size:clamp(30px,4.2vw,52px);line-height:1.05;letter-spacing:-.03em;font-
 .season text{font-size:15px;font-weight:600;fill:var(--soft);text-anchor:middle}.season .big{font-size:66px;font-weight:800;fill:var(--ink);letter-spacing:-.04em}.season .sm{font-size:20px}
 .key{display:flex;align-items:center;gap:12px;font-size:clamp(18px,1.7vw,21px);margin-top:14px}h2+.key{margin-top:26px}
 .key i{flex:none;width:18px;height:18px;border-radius:6px;background:#B9C8D6}.key.now i{background:var(--hot)}.key b{font-weight:700;min-width:3.1em}
+.vtop{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}.vtop .find{width:min(100%,310px)}
+.vtop .find input{box-shadow:none;border-color:var(--line);padding-right:20px}.vtop .find input:focus{border-color:var(--cool)}
+.duel{border:2px solid var(--line);border-radius:var(--r);padding:26px clamp(16px,4vw,48px) 34px;margin-top:clamp(22px,3vw,32px)}
+.vh,.vr{display:grid;grid-template-columns:1fr 1fr;gap:0 6px}.vh b{font-size:min(clamp(20px,2.4vw,28px),calc((50vw - 72px)/(var(--l,9)*.53)));letter-spacing:-.02em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.vh b{display:flex;align-items:center;gap:10px}.vh b:first-child{justify-content:flex-end;padding-right:8px}.vh b:last-child{padding-left:8px}.vh b:first-child:after,.vh b:last-child:before{content:"";flex:none;width:14px;height:14px;border-radius:5px;background:var(--hot)}.vh b:last-child:before{background:#3E6A94}
+.vr{margin-top:24px}.vr p{grid-column:1/-1;text-align:center;font-weight:600;color:var(--soft);margin-bottom:9px}
+.vr span.l,.vr span.r{display:flex;align-items:center;gap:12px;min-width:0}.vr .l{flex-direction:row-reverse}
+.vr i{flex:none;height:30px;min-width:4px;width:calc(var(--w)*(100% - clamp(62px,9vw,96px)));background:var(--hot);border-radius:9px 4px 4px 9px;transition:width .8s cubic-bezier(.2,.7,.2,1)}.vr .r i{background:#3E6A94;border-radius:4px 9px 9px 4px}
+.vr b{font-size:clamp(22px,2.6vw,32px);font-weight:600;letter-spacing:-.03em;line-height:1;color:var(--soft)}.vr .win b{font-weight:800;color:var(--ink)}.see.hold .vr i{width:0}
 .know{border-radius:var(--r);padding:28px 26px 30px;display:flex;flex-direction:column}
 .know strong{font-size:clamp(46px,5.4vw,70px);line-height:1;letter-spacing:-.045em;font-weight:800}
 .know h3{font-size:24px;line-height:1.2;letter-spacing:-.015em;font-weight:700;margin-top:6px}

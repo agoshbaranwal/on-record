@@ -78,6 +78,31 @@ def wheel(c):
 <p class="key"><i></i><b>1970s</b> {day(a0)} to {day(a1)}</p><p class="key now"><i></i><b>Now</b> {day(b0)} to {day(b1)}</p></div>
 <svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="148"/><circle class="in" cx="200" cy="200" r="112"/>{arc(148, b0, bn, "n")}{arc(112, a0, an, "t")}{mon}{mark}</svg></section>'''
 
+def rival(c):
+    """who a city is first compared with: the biggest other city in its country, else the nearest one abroad"""
+    home = [x for x in C if x["cc"] == c["cc"] and x is not c]
+    return home[0] if home else min((x for x in C if x is not c and x["pop"] > 5e5), key=lambda x: (x["la"] - c["la"]) ** 2 + ((x["lo"] - c["lo"]) * math.cos(math.radians(c["la"]))) ** 2)
+def facts(c): # what app.js needs to redraw the comparison: name, change, the shared counts, extra summer days
+    return json.dumps([c["n"], round(c["d"], 2), c["same"], c["season"][1][2] - c["season"][0][2] if c.get("season") else None], ensure_ascii=False, separators=(",", ":"))
+def duel(a, b):
+    """the comparison table. app.js draws the same one (function duel); keep the two in step"""
+    def row(label, x, y, sx, sy):
+        m = max(abs(x), abs(y)) or 1
+        side = lambda v, s, k: f'<span class="{k}{" win" if v == max(x, y) and x != y else ""}"><i style="--w:{max(0, v) / m:.3f}"></i><b>{s}</b></span>'
+        return f'<div class="vr"><p>{label}</p>{side(x, sx, "l")}{side(y, sy, "r")}</div>'
+    sg = lambda v, s: ("+" if v > 0 else "−" if v < 0 else "") + s
+    d = [row("Warmer than in the 1970s", a["d"], b["d"], *[both(sg(round(x["d"], 1), deg(x["d"]) + "°"), sg(round(x["d"], 1), deg(x["d"], True) + "°")) for x in (a, b)])]
+    def two(label, i):
+        return "".join(row(label % t, a["same"][j][1], b["same"][j][1], a["same"][j][1], b["same"][j][1]).replace('class="vr"', 'class="vr %s"' % u) for j, t, u in ((i, "30\u00a0°C" if i == 0 else "20\u00a0°C", "c"), (i + 1, "85\u00a0°F" if i == 0 else "70\u00a0°F", "f")))
+    d.append(two("Days above %s in a year now", 0)); s = [x["season"][1][2] - x["season"][0][2] if x.get("season") else None for x in (a, b)]
+    d.append(row("Extra days of summer weather", s[0], s[1], sg(s[0], str(abs(s[0]))), sg(s[1], str(abs(s[1])))) if None not in s else two("Nights above %s in a year now", 2))
+    return f'<div class="vh" style="--l:{max(len(a["n"]), len(b["n"]))}"><b>{e(a["n"])}</b><b>{e(b["n"])}</b></div>' + "".join(d)
+def versus(c):
+    r = rival(c)
+    return f'''<section class="wrap s vs" data-vs="{r["s"]}"><div class="vtop"><h2>How does {e(c["n"])} compare?</h2>
+<div class="find">{I["mag"]}<input type="text" role="combobox" aria-expanded="false" aria-controls="rivals" aria-autocomplete="list" aria-label="Compare with another city" placeholder="Compare with any city" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><ul class="list" id="rivals" role="listbox" aria-label="Cities" hidden></ul></div></div>
+<div class="duel see" aria-live="polite">{duel(c, r)}</div></section>'''
+
 def others(c):
     mine = [x for x in C if x["cc"] == c["cc"] and x is not c][:4]
     world = [BY[s] for s in ("delhi", "london", "new-york", "tokyo", "sao-paulo", "lagos", "paris", "sydney", "mexico-city") if s in BY and BY[s]["cc"] != c["cc"]]
@@ -87,13 +112,14 @@ def others(c):
 WARM = sum(c["d"] > 0 for c in C)
 def city(c):
     say, cls, _ = verdict(c["d"]); n = e(c["n"])
-    return f'''<div id="city" data-slug="{c["s"]}" data-share="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, False)))}" data-share-f="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, True)))}">
+    return f'''<div id="city" data-slug="{c["s"]}" data-x="{e(facts(c))}" data-share="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, False)))}" data-share-f="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, True)))}">
 <section class="hero"><div class="wrap"><p class="where">{e(c["c"])}</p><h1 style="--l:{max(map(len, c["n"].replace("-", "- ").split()))}">Is {n} getting hotter?</h1>
 <div class="say-row"><p class="ans"><b class="say {cls}">{say}</b> {line(c)}</p><button class="btn share" type="button">{I["share"]}Share</button></div></div>
 {chart(c)}</section>
 <section class="wrap s"><h2>A year in {n}, then and now</h2><p class="lead">The 1970s compared with {A}–{B}.</p><ul class="cards see">
 {tiles(c)}</ul></section>
 {wheel(c)}
+{versus(c)}
 <section class="wrap s"><h2>Three things to know</h2><ul class="cards">
 <li class="know a"><strong>{WARM:,}</strong><h3>of {len(C):,} cities have warmed</h3><p>Since the 1970s, all over the world.</p><p class="src">Our count, from the same weather record</p></li>
 <li class="know b"><strong>3 fuels</strong><h3>cause most of it</h3><p>Burning coal, oil and gas fills the air with gases that trap heat.</p><p class="src"><a href="https://www.un.org/en/climatechange/science/causes-effects-climate-change">United Nations</a></p></li>
