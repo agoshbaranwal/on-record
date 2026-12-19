@@ -63,7 +63,7 @@ def tiles(c):
 
 def others(c):
     mine = [x for x in C if x["cc"] == c["cc"] and x is not c][:4]
-    world = [BY[s] for s in ("delhi", "london", "new-york-city", "tokyo", "sao-paulo", "lagos", "paris", "sydney", "mexico-city") if s in BY and BY[s]["cc"] != c["cc"]]
+    world = [BY[s] for s in ("delhi", "london", "new-york", "tokyo", "sao-paulo", "lagos", "paris", "sydney", "mexico-city") if s in BY and BY[s]["cc"] != c["cc"]]
     L = mine + world[:8 - len(mine)]; s = lambda x: ("+" if x["d"] >= .05 else "−" if x["d"] <= -.05 else "")
     return "".join(f'<li><a data-s="{x["s"]}" href="../../city/{x["s"]}/">{e(x["n"])} <span>{both(s(x) + deg(x["d"]) + "°", s(x) + deg(x["d"], True) + "°")}</span></a></li>' for x in L)
 
@@ -130,12 +130,12 @@ def zone_map():
 
 if __name__ == "__main__":
     few = "--few" in sys.argv
-    todo = [c for c in C if not few or c["s"] in ("mumbai", "lucknow", "london", "new-york-city", "delhi", "madrid", "jakarta", "moscow", "lagos", "thiruvananthapuram")]
+    todo = [c for c in C if not few or c["s"] in ("mumbai", "lucknow", "london", "new-york", "delhi", "madrid", "jakarta", "moscow", "lagos", "thiruvananthapuram")]
     if not few: shutil.rmtree(ROOT / "city", ignore_errors=True)
     for c in todo:
         d = ROOT / "city" / c["s"]; d.mkdir(parents=True, exist_ok=True); (d / "index.html").write_text(page(c))
     (ROOT / "index.html").write_text(page(BY["london"], home=True))
-    (ROOT / "data" / "cities.json").write_text(json.dumps([[c["s"], c["n"], c["c"], c["la"], c["lo"], c["d"]] + ([c["a"]] if c["a"] != c["n"] else []) for c in C], ensure_ascii=False, separators=(",", ":")))
+    (ROOT / "data" / "cities.json").write_text(json.dumps([[c["s"], c["n"], c["c"], c["la"], c["lo"], c["d"]] + ([(c["a"] + " " + c["o"]).strip()] if c["a"] != c["n"] or c["o"] else []) for c in C], ensure_ascii=False, separators=(",", ":")))
     if not few:
         (ROOT / "404.html").write_text(page(BY["london"], home=True).replace('data-root=""', 'data-root="/on-record/"').replace('href="site/', 'href="/on-record/site/').replace('src="site/', 'src="/on-record/site/').replace('href="./"', 'href="/on-record/"').replace('href="city/', 'href="/on-record/city/'))
         (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join("<url><loc>%s</loc></url>" % u for u in [URL] + [URL + "city/%s/" % c["s"] for c in C]) + "</urlset>\n")

@@ -81,6 +81,6 @@ for k, c in enumerate(C):
 out = {"then": "1970s", "now": [NOW[0], LAST], "y0": 1950, "cities": R}
 (ROOT / "data" / "record.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 d = np.array([r["d"] for r in R]); print(N, "cities; warmer", int((d > 0).sum()), " >=0.4", int((d >= .4).sum()), " .15-.4", int(((d >= .15) & (d < .4)).sum()), " flat", int((abs(d) < .15).sum()), " cooler", int((d <= -.15).sum()), " median %.2f" % np.median(d))
-for s in ("london", "delhi", "lucknow", "mumbai", "new-york-city", "madrid", "sydney", "lagos", "jakarta", "moscow"):
+for s in ("london", "delhi", "lucknow", "mumbai", "new-york", "madrid", "sydney", "lagos", "jakarta", "moscow"):
     for r in R:
         if r["s"] == s: print(s, r["d"], r["avg"], "hot", r["hot"], r["hotF"], "night", r["night"], "frost", r.get("frost"), "humid", r.get("humid"))
