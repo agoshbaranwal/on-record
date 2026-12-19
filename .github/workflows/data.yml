@@ -31,4 +31,4 @@ jobs:
       - run: python tools/bake.py && python tools/build.py && python tools/og.py
       - run: |
           git config user.name "on-record data" && git config user.email "agoshbaranwal@gmail.com"
-          git add -A . && git commit -m "Yearly data: rebuilt through $(($(date +%Y) - 1))" && git push
+          git add -A . && (git diff --cached --quiet && echo "nothing changed" || (git commit -m "Yearly data: rebuilt through $(($(date +%Y) - 1))" && git push))
