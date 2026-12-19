@@ -1,0 +1,17 @@
+name: yearly data
+on:
+  push: { branches: [fresh], paths: ["tools2/**", ".github/workflows/data.yml"] }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { part: [0,1,2,3,4,5,6,7,8,9] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q omfiles s3fs numpy tzdata
+      - run: |
+          mkdir geo && cd geo && curl -sSfO https://download.geonames.org/export/dump/cities15000.zip -O https://download.geonames.org/export/dump/countryInfo.txt -O https://download.geonames.org/export/dump/admin1CodesASCII.txt && unzip -q cities15000.zip
+      - run: python tools2/cities.py geo && python tools2/fetch.py 2025 --part=${{ matrix.part }}/10
+      - uses: actions/upload-artifact@v4
+        with: { name: "raw-${{ matrix.part }}", path: work/, retention-days: 3 }
