@@ -8,6 +8,9 @@ Then = 1970-1979. Now = the last ten full years. Every number is a plain count o
   night  nights a year that never drop below a round number
   frost  nights a year at or below 0 C      (cold places)
   cold   nights a year that drop below a round number (mild places with neither frost nor mugginess)
+  season how long the warm season lasts: the warmest 91 days of an average 1970s year set the mark, and
+         "now" is every day of an average recent year at least that warm. [first, last] day for then and
+         now (0 = 1 January). Only for places with one clear warm season, not the near-seasonless tropics
   humid  days a year with an average dew point of 21 or 24 C, the "muggy" of weather apps (hot places)
 """
 import datetime as dt, json, pathlib, sys
@@ -49,6 +52,19 @@ Y = list(T); i70 = [Y.index(y) for y in THEN]; inow = [Y.index(y) for y in NOW]
 def rate(f, A, yrs): return np.mean([f(A[y]) for y in yrs], axis=0)
 hi, lo = {"t": np.stack([np.concatenate([T[y][k, 0] for y in THEN]) for k in range(N)]), "n": np.stack([np.concatenate([T[y][k, 0] for y in NOW]) for k in range(N)])}, {"t": np.stack([np.concatenate([T[y][k, 1] for y in THEN]) for k in range(N)]), "n": np.stack([np.concatenate([T[y][k, 1] for y in NOW]) for k in range(N)])}
 dew = {"t": np.stack([np.concatenate([W[y][k, 2] for y in THEN]) for k in range(N)]), "n": np.stack([np.concatenate([W[y][k, 2] for y in NOW]) for k in range(N)])}
+def climate(yrs):
+    """the average year, day by day, smoothed over 31 days"""
+    D = np.stack([T[y][:, 2, :365] for y in yrs]).mean(0); P = np.concatenate([D[:, -15:], D, D[:, :15]], 1); k = np.ones(31) / 31
+    return np.stack([np.convolve(p, k, "valid") for p in P])
+CT, CN = climate(THEN), climate(NOW)
+def season(k):
+    if CT[k].max() - CT[k].min() < 8: return None
+    mark = np.sort(CT[k])[::-1][90]; out = []
+    for m in (CT[k] >= mark, CN[k] >= mark):
+        a, z = np.flatnonzero(m & ~np.roll(m, 1)), np.flatnonzero(m & ~np.roll(m, -1))
+        if len(a) != 1 or m.sum() > 160: return None
+        out.append([int(a[0]), int(z[0]), int(m.sum())])
+    return out
 def c2f(x): return x * 9 / 5 + 32
 def pick(A, k, f, below=False):
     """the round number people would quote: passed on roughly 10 to 120 days a year, as near 40 as it gets"""
@@ -77,6 +93,7 @@ for k, c in enumerate(C):
         a, b = (dew["t"][k] >= x).sum() / 10, (dew["n"][k] >= x).sum() / 10
         if 8 <= (a + b) / 2 <= 320: r["humid"] = [x, round(a), round(b)]; break
     if "frost" not in r and "humid" not in r: r["cold"], r["coldF"] = pick(lo, k, 0, True), pick(lo, k, 1, True)
+    if season(k): r["season"] = season(k)
     R.append(r)
 out = {"then": "1970s", "now": [NOW[0], LAST], "y0": 1950, "cities": R}
 (ROOT / "data").mkdir(exist_ok=True); (ROOT / "data" / "record.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))

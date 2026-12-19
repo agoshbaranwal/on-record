@@ -62,6 +62,22 @@ def tiles(c):
     else: out += two(c.get("cold"), c.get("coldF"), "Nights below %s")
     return "\n".join(out)
 
+def day(k): return (datetime.date(2025, 1, 1) + datetime.timedelta(k)).strftime("%d %B").lstrip("0")
+def wheel(c):
+    """the year as a circle: how long summer weather lasted then, and lasts now"""
+    if not c.get("season"): return ""
+    (a0, a1, an), (b0, b1, bn) = c["season"]; n = bn - an; mid = (a0 + an / 2) % 365
+    summer = abs(c["la"]) > 23.5 and (181 <= mid <= 243 if c["la"] > 0 else mid <= 59 or mid >= 355)
+    what = "Summer weather" if summer else "The hot season"
+    head = "%s now lasts %d days %s" % (what, abs(n), "longer" if n > 0 else "shorter") if abs(n) >= 4 else "%s lasts about as long as it did" % what
+    def pt(r, d): t = d / 365 * 2 * math.pi - math.pi / 2; return "%.1f %.1f" % (200 + r * math.cos(t), 200 + r * math.sin(t))
+    def arc(r, s, k, cl): return f'<path class="{cl}" pathLength="1" d="M{pt(r, s)}A{r} {r} 0 {int(k > 182)} 1 {pt(r, s + k)}"/>'
+    mon = "".join('<text x="%s" y="%.0f">%s</text>' % (pt(184, (k + .5) * 365 / 12).split()[0], float(pt(184, (k + .5) * 365 / 12).split()[1]) + 6, m) for k, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()))
+    mark = f'<text class="big" x="200" y="214">{"+" if n > 0 else "−" if n < 0 else ""}{abs(n)}</text><text class="sm" x="200" y="242">days</text>'
+    return f'''<section class="wrap s season see"><div><h2>{head}</h2>
+<p class="key"><i></i><b>1970s</b> {day(a0)} to {day(a1)}</p><p class="key now"><i></i><b>Now</b> {day(b0)} to {day(b1)}</p></div>
+<svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="148"/><circle class="in" cx="200" cy="200" r="112"/>{arc(148, b0, bn, "n")}{arc(112, a0, an, "t")}{mon}{mark}</svg></section>'''
+
 def others(c):
     mine = [x for x in C if x["cc"] == c["cc"] and x is not c][:4]
     world = [BY[s] for s in ("delhi", "london", "new-york", "tokyo", "sao-paulo", "lagos", "paris", "sydney", "mexico-city") if s in BY and BY[s]["cc"] != c["cc"]]
@@ -72,11 +88,12 @@ WARM = sum(c["d"] > 0 for c in C)
 def city(c):
     say, cls, _ = verdict(c["d"]); n = e(c["n"])
     return f'''<div id="city" data-slug="{c["s"]}" data-share="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, False)))}" data-share-f="{e("Is %s getting hotter? %s %s" % (c["n"], say, line(c, True)))}">
-<section class="sky hero"><div class="wrap"><p class="where">{e(c["c"])}</p><h1 style="--l:{max(map(len, c["n"].replace("-", "- ").split()))}">Is {n} getting hotter?</h1>
+<section class="hero"><div class="wrap"><p class="where">{e(c["c"])}</p><h1 style="--l:{max(map(len, c["n"].replace("-", "- ").split()))}">Is {n} getting hotter?</h1>
 <div class="say-row"><p class="ans"><b class="say {cls}">{say}</b> {line(c)}</p><button class="btn share" type="button">{I["share"]}Share</button></div></div>
 {chart(c)}</section>
-<section class="wrap s"><h2>A year in {n}, then and now</h2><p class="lead">The 1970s compared with {A}–{B}.</p><ul class="cards">
+<section class="wrap s"><h2>A year in {n}, then and now</h2><p class="lead">The 1970s compared with {A}–{B}.</p><ul class="cards see">
 {tiles(c)}</ul></section>
+{wheel(c)}
 <section class="wrap s"><h2>Three things to know</h2><ul class="cards">
 <li class="know a"><strong>{WARM:,}</strong><h3>of {len(C):,} cities have warmed</h3><p>Since the 1970s, all over the world.</p><p class="src">Our count, from the same weather record</p></li>
 <li class="know b"><strong>3 fuels</strong><h3>cause most of it</h3><p>Burning coal, oil and gas fills the air with gases that trap heat.</p><p class="src"><a href="https://www.un.org/en/climatechange/science/causes-effects-climate-change">United Nations</a></p></li>
@@ -100,10 +117,10 @@ def page(c, home=False):
 <html lang="en" data-root="{root}"{' data-home' if home else ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{link}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="On Record"><meta property="og:title" content="{e(title.split(" | ")[0])}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{link}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="960"><meta property="og:image:height" content="504"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#E6F3FF"><link rel="icon" href="{root}site/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}site/icon-180.png">
+<meta name="theme-color" content="#A9D8FF"><link rel="icon" href="{root}site/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}site/icon-180.png">
 <link rel="preload" href="{root}site/figtree-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{root}site/{ver("app.css")}">
 <script>(function(h){{var u;try{{u=localStorage.getItem("on.unit")}}catch(e){{}}h.dataset.unit=u||(/-(US|BS|BZ|KY|LR|PW|FM|MH)\\b/.test(navigator.language)?"f":"c"){';h.className="wait"' if home else ''}}})(document.documentElement)</script></head><body>
-<header class="sky"><div class="wrap top"><a class="logo" href="{root or "./"}">{MARK}On Record</a>
+<header><div class="wrap top"><a class="logo" href="{root or "./"}">{MARK}On Record</a>
 <div class="find" role="search">{I["mag"]}<input type="text" role="combobox" aria-expanded="false" aria-controls="cities" aria-autocomplete="list" aria-label="Search your city" placeholder="Search your city" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="geo" type="button" aria-label="Use my location" title="Use my location">{I["geo"]}</button><ul class="list" id="cities" role="listbox" aria-label="Cities" hidden></ul></div>
 <button class="unit" type="button" aria-label="Show Fahrenheit"><span class="uc">°C</span><span class="uf">°F</span></button></div></header>
 <main>{body}</main>
@@ -111,6 +128,7 @@ def page(c, home=False):
 <li>Every temperature is from ERA5, the weather record kept by Europe’s Copernicus programme, read through <a href="https://open-meteo.com/">Open-Meteo</a>.</li>
 <li>“Now” is the average of {A} to {B}. “1970s” is the average of 1970 to 1979.</li>
 <li>ERA5 covers the world in squares about 28 km wide, so a number can differ from the weather station near you.</li>
+<li>Summer weather, or the hot season, means days as warm as the warmest three months of a 1970s year.</li>
 <li>A night above 20 °C never drops below it. A muggy day has an average dew point of 21 °C or more (24 °C in the most humid cities). A frosty night drops to 0 °C or below.</li>
 <li>Records before 1979, when weather satellites began, are less certain.</li>
 <li>City names are from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). The code and data are <a href="https://github.com/agoshbaranwal/on-record">on GitHub</a>.</li></ul></details></footer>

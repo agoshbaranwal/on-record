@@ -11,7 +11,12 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 html[data-unit=f] .c,html:not([data-unit=f]) .f{display:none}
 
 /* top bar */
-.sky{background:var(--sky)}
+header{position:relative;z-index:5}
+/* the sky: daylight at the top, a warm horizon under the chart, a sun, and two slow clouds */
+.hero{position:relative;isolation:isolate;overflow-x:clip}
+.hero:before{content:"";position:absolute;inset:-190px 0 0;z-index:-2;background:radial-gradient(circle at calc(50% + min(40vw,560px)) 345px,#FFF4BF 0 62px,#FFE48A 64px,rgba(255,226,130,.5) 82px,rgba(255,234,165,.26) 150px,rgba(255,240,190,0) 250px),linear-gradient(#A4D6FF 0,#CBE7FF 36%,#EDF6FF 66%,#FFF4DC 88%,#FFEBBD 100%)}
+.hero:after{content:"";position:absolute;inset:-120px -12% 45%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0)) 64% 34%/300px 70px no-repeat,radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0)) 61% 26%/170px 90px no-repeat,radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0)) 67% 25%/150px 100px no-repeat,radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0)) 10% 62%/330px 56px no-repeat,radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0)) 13% 56%/150px 70px no-repeat,radial-gradient(closest-side,rgba(255,255,255,.8),rgba(255,255,255,0)) 97% 72%/320px 54px no-repeat;animation:drift 90s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(7%)}}
 .top{display:grid;grid-template-columns:auto minmax(0,440px) auto;justify-content:space-between;align-items:center;gap:14px 24px;padding-top:20px;padding-bottom:20px}
 .logo{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
 .logo svg{width:30px;height:30px}
@@ -35,7 +40,7 @@ html[data-unit=f] .unit .uf,html:not([data-unit=f]) .unit .uc{background:var(--i
 
 /* the answer */
 .hero{padding-top:clamp(20px,2.6vw,38px)}
-.say-row{display:flex;align-items:center;justify-content:space-between;gap:18px 32px;flex-wrap:wrap;margin-top:clamp(14px,1.6vw,20px)}
+.say-row{display:flex;align-items:center;justify-content:flex-start;gap:18px 30px;flex-wrap:wrap;margin-top:clamp(14px,1.6vw,20px)}
 .where{font-weight:600;color:var(--soft);font-size:clamp(17px,1.6vw,20px)}
 h1{font-size:min(clamp(42px,6.2vw,84px),calc((100vw - 2*var(--gut))/(var(--l,9)*.57)));line-height:1;letter-spacing:-.04em;font-weight:800;margin:6px 0 0;overflow-wrap:anywhere;text-wrap:balance}
 .ans{font-size:clamp(22px,2.5vw,32px);line-height:1.28;letter-spacing:-.015em;font-weight:500}
@@ -50,7 +55,7 @@ h1{font-size:min(clamp(42px,6.2vw,84px),calc((100vw - 2*var(--gut))/(var(--l,9)*
 .plot .bars{animation:grow 1s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -1% 0 0)}}
 .base{position:absolute;left:0;right:0;height:2px;background:var(--ink);opacity:.85}
 .mean{position:absolute;right:0;height:3px;border-radius:2px;background:var(--ink)}
-.band{position:absolute;top:-46px;bottom:0;background:rgba(255,255,255,.62);border-radius:12px}
+.band{position:absolute;top:-46px;bottom:0;background:rgba(255,255,255,.55);border-radius:12px}
 .band>span{position:absolute;left:10px;top:11px;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap}
 .band.last>span{left:auto;right:10px}.band b{font-weight:800}
 .cur{position:absolute;top:0;bottom:0;background:rgba(20,39,59,.10);border-radius:4px;pointer-events:none}
@@ -70,6 +75,14 @@ h2{font-size:clamp(30px,4.2vw,52px);line-height:1.05;letter-spacing:-.03em;font-
 .row i{display:flex;align-items:center;gap:10px;font-style:normal;color:var(--ink);font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1}
 .row i:before{content:"";height:26px;min-width:4px;width:calc(var(--w)*(100% - 62px));border-radius:4px 9px 9px 4px;background:#B9C8D6;flex:none}
 .row.now i:before{background:var(--hot)}
+.row i:before{transition:width .9s cubic-bezier(.2,.7,.2,1)}.see.hold .row i:before{width:0}
+.season{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:24px clamp(24px,6vw,90px);align-items:center}
+.season svg{width:100%;display:block}.season circle{fill:none;stroke:#E9F0F6;stroke-width:30}.season .in{stroke:#F2F6F9;stroke-width:26}
+.season path{fill:none;stroke-linecap:round;stroke-dasharray:1 1;transition:stroke-dashoffset 1.2s cubic-bezier(.3,.6,.2,1)}
+.season .t{stroke:#B9C8D6;stroke-width:26}.season .n{stroke:var(--hot);stroke-width:30;transition-delay:.45s}.season.hold path{stroke-dashoffset:1;opacity:0}
+.season text{font-size:15px;font-weight:600;fill:var(--soft);text-anchor:middle}.season .big{font-size:66px;font-weight:800;fill:var(--ink);letter-spacing:-.04em}.season .sm{font-size:20px}
+.key{display:flex;align-items:center;gap:12px;font-size:clamp(18px,1.7vw,21px);margin-top:14px}h2+.key{margin-top:26px}
+.key i{flex:none;width:18px;height:18px;border-radius:6px;background:#B9C8D6}.key.now i{background:var(--hot)}.key b{font-weight:700;min-width:3.1em}
 .know{border-radius:var(--r);padding:28px 26px 30px;display:flex;flex-direction:column}
 .know strong{font-size:clamp(46px,5.4vw,70px);line-height:1;letter-spacing:-.045em;font-weight:800}
 .know h3{font-size:24px;line-height:1.2;letter-spacing:-.015em;font-weight:700;margin-top:6px}
@@ -91,7 +104,7 @@ footer summary::-webkit-details-marker{display:none}footer summary:after{content
 footer ul{padding-left:20px;margin:8px 0 18px;max-width:72ch}footer li{margin-top:8px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--ink);color:#fff;font-weight:700;border-radius:99px;padding:13px 24px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 .toast.on{transform:translate(-50%,0);opacity:1}
-html.wait #city{visibility:hidden}
+html.wait .hero>*,html.wait #city>:not(.hero){visibility:hidden}
 @media(max-width:860px){
  .top{grid-template-columns:1fr auto}.find{grid-column:1/-1;grid-row:2}
  .chips a{min-height:46px;padding:0 14px;font-size:16.5px;gap:7px}.chips{gap:8px}
@@ -99,6 +112,8 @@ html.wait #city{visibility:hidden}
  .band{border-radius:9px;top:-38px}.band>span{left:1px;top:8px;font-size:15px}.band.last>span{right:1px}
  .help{grid-template-columns:1fr}.help .src,.help .note{grid-column:1}
 }
-@media(max-width:700px){.cards{grid-template-columns:1fr;gap:14px}.tile{padding:20px}.tile h3{margin-bottom:14px}}
+@media(max-width:860px){.hero:before{background:radial-gradient(circle at calc(100% - 26px) 322px,#FFF4BF 0 44px,#FFE48A 46px,rgba(255,226,130,.5) 58px,rgba(255,234,165,.24) 105px,rgba(255,240,190,0) 170px),linear-gradient(#A4D6FF 0,#CBE7FF 36%,#EDF6FF 66%,#FFF4DC 88%,#FFEBBD 100%)}
+ .hero:after{inset:-60px -30% 45%;background-size:200px 48px,110px 60px,100px 66px,230px 40px,100px 50px,220px 40px}}
+@media(max-width:700px){.season{grid-template-columns:1fr}.season svg{max-width:380px;margin:0 auto}.cards{grid-template-columns:1fr;gap:14px}.tile{padding:20px}.tile h3{margin-bottom:14px}}
 @media(min-width:701px) and (max-width:1000px){.cards{gap:12px}.tile,.know{padding:20px 18px}.tile h3{font-size:18px}.row{grid-template-columns:44px 1fr}.row i{font-size:21px}.know strong{font-size:42px}.know h3{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

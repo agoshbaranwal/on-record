@@ -4,12 +4,18 @@
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function isF() { return H.getAttribute("data-unit") === "f"; }
 
+  /* ---- bars and the season wheel fill in as they arrive on screen ---- */
+  var io = window.IntersectionObserver && !matchMedia("(prefers-reduced-motion:reduce)").matches ? new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); x.target.classList.remove("hold"); } });
+  }, { threshold: .25 }) : null;
+  function watch() { if (io) D.querySelectorAll(".see").forEach(function (n) { if (n.getBoundingClientRect().top > innerHeight * .9) { n.classList.add("hold"); io.observe(n); } }); }
+
   /* ---- show a city: fetch its page, swap the part that belongs to it ---- */
   function swap(html, slug, push) {
     var doc = new DOMParser().parseFromString(html, "text/html"), fresh = doc.getElementById("city"), old = $("#city");
     if (!fresh || !old) return false;
     fresh.querySelectorAll("a[data-s]").forEach(function (a) { a.href = ROOT + "city/" + a.getAttribute("data-s") + "/"; });
-    old.replaceWith(D.adoptNode(fresh)); D.title = doc.title; store("on.city", slug);
+    old.replaceWith(D.adoptNode(fresh)); watch(); D.title = doc.title; store("on.city", slug);
     if (push) { history.pushState({ s: slug }, "", ROOT + "city/" + slug + "/"); scrollTo(0, 0); say(doc.title); }
     return true;
   }
@@ -131,7 +137,7 @@
   });
 
   /* ---- home page: open on your last city, else the biggest one in your time zone ---- */
-  label();
+  label(); watch();
   if (H.hasAttribute("data-home")) {
     var s = store("on.city"), z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
     s = s || (window.ZONES && (ZONES[z] || ZONES[ZONES["@" + z]]));
