@@ -1,23 +1,5 @@
-spike/cache/
-looks/
-_duel-*.html
-type-duel*.html
-three-looks.html
-newspaper*.html
-scroll-v2.html
-atmosphere.html
-mockup*.json
-compute_mockup.py
+work/
+spike/
 .DS_Store
 __pycache__/
-
-# v2 rebuild
-v2/**/node_modules/
-v2/**/fixtures/*.json
-v2/.next/
-v2/apps/web/.next/
-v2/**/*.tsbuildinfo
-v2/**/next-env.d.ts
-v2/apps/web/public/__probe.html
-ph*.html
-work/
+.claude/

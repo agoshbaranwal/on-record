@@ -1,17 +1,35 @@
+# Once a year, when the last full year is in: read the weather record for every city, rebuild the site, commit.
 name: yearly data
 on:
-  push: { branches: [fresh], paths: ["tools2/**", ".github/workflows/data.yml"] }
+  schedule: [{ cron: "0 6 20 1 *" }]
+  workflow_dispatch: {}
+  push: { branches: [fresh], paths: [".github/workflows/data.yml"] }
+permissions: { contents: write }
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { part: [0,1,2,3,4,5,6,7,8,9] } }
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q omfiles s3fs numpy tzdata
-      - run: |
-          mkdir geo && cd geo && curl -sSfO https://download.geonames.org/export/dump/cities15000.zip -O https://download.geonames.org/export/dump/countryInfo.txt -O https://download.geonames.org/export/dump/admin1CodesASCII.txt && unzip -q cities15000.zip
-      - run: python tools2/cities.py geo && python tools2/fetch.py 2025 --part=${{ matrix.part }}/10
+      - run: mkdir geo && cd geo && for f in cities15000.zip countryInfo.txt admin1CodesASCII.txt; do curl -sSfO https://download.geonames.org/export/dump/$f; done && unzip -q cities15000.zip
+      - run: python tools/cities.py geo && python tools/fetch.py --part=${{ matrix.part }}/10
       - uses: actions/upload-artifact@v4
         with: { name: "raw-${{ matrix.part }}", path: work/, retention-days: 3 }
+  build:
+    needs: fetch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q numpy tzdata pillow fonttools brotli
+      - uses: actions/download-artifact@v4
+        with: { path: dl }
+      - run: mkdir -p work/raw && mv dl/raw-*/raw/* work/raw/ && cp dl/raw-0/cities.json work/ && rm -rf dl
+      - run: python tools/bake.py && python tools/build.py && python tools/og.py
+      - run: |
+          git config user.name "on-record data" && git config user.email "agoshbaranwal@gmail.com"
+          git add -A . && git commit -m "Yearly data: rebuilt through $(($(date +%Y) - 1))" && git push
